@@ -33,6 +33,13 @@ class SchemaRefTests(unittest.TestCase):
     def test_named_anchor_reported_as_unchecked(self):
         self.assertEqual(audit_text('{"$ref":"#thing"}').references[0].code, 'named_anchor_not_checked')
 
+    def test_raw_uri_controls_are_rejected_but_percent_encoded_controls_resolve(self):
+        raw = audit_text(json.dumps({'ab': 1, '$ref': '#/a\nb'}))
+        self.assertEqual(raw.references[0].code, 'invalid_reference')
+
+        encoded = audit_text(json.dumps({'a\nb': 1, '$ref': '#/a%0Ab'}))
+        self.assertEqual(encoded.references[0].code, 'resolved')
+
     def test_non_string_ref_and_invalid_document(self):
         self.assertEqual(audit_text('{"$ref":3}').references[0].code, 'invalid_ref_type')
         self.assertFalse(audit_text('{bad').document_valid)
