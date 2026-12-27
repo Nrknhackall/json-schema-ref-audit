@@ -11,6 +11,8 @@ python -m unittest discover -s tests -v
 
 This is a reference-target checker, not full JSON Schema validation. Named anchors and external/relative resources are not resolved. JSON duplicate object keys are rejected. The input is read only.
 
+Raw spaces and ASCII control characters in a URI reference are rejected instead of being silently removed by the URL parser. Encode such data in a fragment with percent escapes.
+
 Exit codes: `0` no invalid/missing local references (external references are reported but not fetched), `1` local findings, `2` invalid JSON or input error.
 
 ## License

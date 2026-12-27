@@ -82,6 +82,9 @@ def audit_text(text: str) -> Report:
         if not isinstance(raw, str):
             results.append(ReferenceResult(index, 'invalid_ref_type'))
             continue
+        if any(ord(char) <= 0x20 or ord(char) == 0x7f for char in raw):
+            results.append(ReferenceResult(index, 'invalid_reference'))
+            continue
         try:
             parts = urlsplit(raw)
         except ValueError:
