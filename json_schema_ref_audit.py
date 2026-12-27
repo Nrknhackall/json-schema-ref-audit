@@ -31,14 +31,15 @@ def _unique_pairs(pairs):
     return output
 
 def _collect_refs(value, found):
-    if isinstance(value, dict):
-        if '$ref' in value:
-            found.append(value['$ref'])
-        for child in value.values():
-            _collect_refs(child, found)
-    elif isinstance(value, list):
-        for child in value:
-            _collect_refs(child, found)
+    pending = [value]
+    while pending:
+        current = pending.pop()
+        if isinstance(current, dict):
+            if '$ref' in current:
+                found.append(current['$ref'])
+            pending.extend(reversed(list(current.values())))
+        elif isinstance(current, list):
+            pending.extend(reversed(current))
 
 def _pointer_tokens(pointer: str) -> list[str]:
     if pointer == '':

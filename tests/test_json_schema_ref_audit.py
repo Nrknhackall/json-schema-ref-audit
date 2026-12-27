@@ -47,6 +47,16 @@ class SchemaRefTests(unittest.TestCase):
     def test_duplicate_json_keys_rejected(self):
         self.assertFalse(audit_text('{"$ref":"#","$ref":"#/x"}').document_valid)
 
+    def test_deep_valid_json_does_not_escape_recursion_error(self):
+        text = '[' * 997 + '{"$ref":"#"}' + ']' * 997
+        try:
+            json.loads(text)
+        except RecursionError:
+            self.skipTest('this Python JSON decoder rejects the nesting depth first')
+        report = audit_text(text)
+        self.assertTrue(report.document_valid)
+        self.assertEqual([item.code for item in report.references], ['resolved'])
+
     def test_no_ref_or_document_values_in_report(self):
         doc = {'password': 'PRIVATE-VALUE', 'properties': {'x': {'$ref': '#/missing-secret-path'}}}
         out = json.dumps(audit_text(json.dumps(doc)).__dict__, default=lambda x: x.__dict__)
