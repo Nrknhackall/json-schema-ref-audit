@@ -9,7 +9,7 @@ python json_schema_ref_audit.py .\schema.json
 python -m unittest discover -s tests -v
 ```
 
-This is a reference-target checker, not full JSON Schema validation. Named anchors and external/relative resources are not resolved. JSON duplicate object keys are rejected. The input is read only.
+This is a reference-target checker, not full JSON Schema validation. Named anchors and external/relative resources are not resolved. Values under `default`, `examples`, `enum`, and `const` are treated as instance data, so `$ref`-shaped objects inside them are not followed as schema keywords. JSON duplicate object keys are rejected. The input is read only.
 
 Raw spaces and ASCII control characters in a URI reference are rejected instead of being silently removed by the URL parser. Encode such data in a fragment with percent escapes.
 

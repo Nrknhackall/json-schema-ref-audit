@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 BAD_PERCENT = re.compile(r"%(?![0-9a-fA-F]{2})")
+INSTANCE_VALUE_KEYWORDS = {'const', 'default', 'enum', 'examples'}
 
 @dataclass
 class ReferenceResult:
@@ -37,7 +38,9 @@ def _collect_refs(value, found):
         if isinstance(current, dict):
             if '$ref' in current:
                 found.append(current['$ref'])
-            pending.extend(reversed(list(current.values())))
+            for key in reversed(current):
+                if key not in INSTANCE_VALUE_KEYWORDS:
+                    pending.append(current[key])
         elif isinstance(current, list):
             pending.extend(reversed(current))
 
