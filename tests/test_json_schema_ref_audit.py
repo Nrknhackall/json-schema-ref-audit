@@ -14,6 +14,24 @@ class SchemaRefTests(unittest.TestCase):
         r = audit_text(json.dumps(doc))
         self.assertEqual([(x.code, x.target_type) for x in r.references], [('resolved', 'object')])
 
+    def test_ref_shaped_instance_values_are_not_schema_references(self):
+        doc = {
+            '$defs': {'target': {'type': 'string'}},
+            'properties': {
+                'value': {
+                    '$ref': '#/$defs/target',
+                    'default': {'$ref': '#/missing-default'},
+                    'examples': [{'$ref': '#/missing-example'}],
+                    'enum': [{'$ref': '#/missing-enum'}],
+                    'const': {'$ref': '#/missing-const'},
+                },
+            },
+        }
+
+        report = audit_text(json.dumps(doc))
+
+        self.assertEqual([item.code for item in report.references], ['resolved'])
+
     def test_root_ref_and_array_pointer(self):
         doc = [{'$ref': '#'}, {'$ref': '#/0'}]
         self.assertEqual([x.code for x in audit_text(json.dumps(doc)).references], ['resolved', 'resolved'])
