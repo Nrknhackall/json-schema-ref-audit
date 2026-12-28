@@ -58,7 +58,12 @@ def _resolve(document, tokens):
     for token in tokens:
         if isinstance(node, dict) and token in node:
             node = node[token]
-        elif isinstance(node, list) and token.isascii() and token.isdigit() and (token == '0' or not token.startswith('0')) and int(token) < len(node):
+        elif isinstance(node, list) and token.isascii() and token.isdigit() and (token == '0' or not token.startswith('0')):
+            if not node:
+                raise KeyError
+            maximum = str(len(node) - 1)
+            if len(token) > len(maximum) or (len(token) == len(maximum) and token > maximum):
+                raise KeyError
             node = node[int(token)]
         else:
             raise KeyError
