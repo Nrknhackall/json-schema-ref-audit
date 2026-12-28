@@ -18,6 +18,13 @@ class SchemaRefTests(unittest.TestCase):
         doc = [{'$ref': '#'}, {'$ref': '#/0'}]
         self.assertEqual([x.code for x in audit_text(json.dumps(doc)).references], ['resolved', 'resolved'])
 
+    def test_very_long_array_index_is_reported_as_missing(self):
+        index = '9' * 5000
+        text = '[{"$ref":"#/1/' + index + '"},[]]'
+        report = audit_text(text)
+        self.assertTrue(report.document_valid)
+        self.assertEqual([item.code for item in report.references], ['missing_local_target'])
+
     def test_missing_pointer_target(self):
         r = audit_text('{"properties":{"x":{"$ref":"#/missing"}}}')
         self.assertEqual(r.references[0].code, 'missing_local_target')
